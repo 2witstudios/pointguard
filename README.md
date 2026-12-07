@@ -30,15 +30,23 @@ installed.
 ## Install
 
 ```sh
-./install.sh          # link skills that aren't installed yet
-./install.sh --force  # replace existing installs and legacy aidd-* names
+./install.sh          # link everything; leave copies that aren't links alone
+./install.sh --force  # also replace those copies (and legacy aidd-* names)
 ```
 
-Links each skill into `~/.claude/skills`, `~/.config/opencode/skills`, and
-`~/.agents/skills`, and `global/AGENTS.md` to `~/.claude/AGENTS.md`,
-`~/.config/opencode/AGENTS.md` and `~/.codex/AGENTS.md`. Claude Code reads `~/.claude/AGENTS.md` for
-any repo under your home directory. This repo is the single source of truth — edit here, every
-agent sees the change.
+This repo is the single source of truth for every agent CLI. Everything
+installed is a symlink back here, so edit here and every agent sees the change:
+
+| Source | Installed to | Read by |
+|---|---|---|
+| `skills/*` | `~/.claude/skills`, `~/.agents/skills`, `~/.config/opencode/skills` | Claude Code, Codex (via `~/.agents/skills`), opencode, other CLIs that read `~/.agents/skills` |
+| `codex-skills/*` | `~/.codex/skills` | Codex only |
+| `global/AGENTS.md` | `~/.claude/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.codex/AGENTS.md` | every agent, in every repo |
+
+Codex reads both `~/.codex/skills` and `~/.agents/skills`, so the installer
+keeps shared skills out of `~/.codex/skills` to avoid listing them twice.
+Claude Code reads `~/.claude/AGENTS.md` for any repo under your home directory.
+`--force` never deletes: a replaced copy moves to `~/.pointguard-backup/<time>/`.
 
 ## Attribution
 
