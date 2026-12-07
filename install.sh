@@ -46,6 +46,7 @@ done
 ours() {
   [[ -L "$1" ]] || return 1
   local t; t="$(readlink "$1")"
+  [[ "$t" != /* ]] && t="${1:h}/$t"
   [[ "$t" == "$REPO"/* || "${t:A}" == "$REPO"/* || "${1:A}" == "$REPO"/* ]]
 }
 
@@ -105,7 +106,7 @@ install_skills() {
   for target in "$@"; do
     cli_present "$target" || { echo "skip $target (CLI not installed)"; continue; }
     for old in $LEGACY; do
-      if ours "$target/$old" || [[ -L "$target/$old" && ! -e "$target/$old" ]]; then
+      if ours "$target/$old" || dangling "$target/$old"; then
         rm -f "$target/$old"; echo "unlinked legacy $target/$old"
       elif [[ -e "$target/$old" ]] && (( FORCE )); then
         backup "$target/$old"
