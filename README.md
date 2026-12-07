@@ -1,6 +1,8 @@
 # pointguard
 
-Agent tooling. Starts with universal skills; other tools land here as they come.
+Agent tooling: the canonical source for how agents behave across every repo.
+Universal instructions live in `global/AGENTS.md`; universal skills in `skills/`.
+Other tools land here as they come.
 
 The skills are workflow commands that work across any project, kept separate
 from [paralleldrive/aidd](https://github.com/paralleldrive/aidd) so they can
@@ -28,13 +30,28 @@ installed.
 ## Install
 
 ```sh
-./install.sh          # link skills that aren't installed yet
-./install.sh --force  # replace existing installs and legacy aidd-* names
+./install.sh          # link everything; leave copies that aren't links alone
+./install.sh --force  # also replace those copies (and legacy aidd-* names)
 ```
 
-Links each skill into `~/.claude/skills`, `~/.config/opencode/skills`, and
-`~/.agents/skills`. This repo is the single source of truth — edit here, every
-agent sees the change.
+This repo is the single source of truth for every agent CLI. Everything
+installed is a symlink back here, so edit here and every agent sees the change:
+
+| Source | Installed to | Read by |
+|---|---|---|
+| `skills/*` | `~/.claude/skills`, `~/.agents/skills`, `~/.config/opencode/skills` | Claude Code, Codex (via `~/.agents/skills`), opencode, other CLIs that read `~/.agents/skills` |
+| `codex-skills/*` | `~/.codex/skills` | Codex only |
+| `global/AGENTS.md` | `~/.claude/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.codex/AGENTS.md` | every agent, in every repo |
+
+Codex reads both `~/.codex/skills` and `~/.agents/skills`, so the installer
+keeps shared skills out of `~/.codex/skills` to avoid listing them twice.
+Claude Code reads `~/.claude/AGENTS.md` for any repo under your home directory.
+Only links back into this repo, and dangling links, are replaced without
+asking (a dangling link is still backed up). `--force` also
+replaces anything else under a pointguard name (a copy, or a link pointing
+elsewhere), and never deletes it: it moves to `~/.pointguard-backup/<time>-<pid>/`.
+A CLI whose config dir does not exist is skipped; `~/.agents/skills` is
+installed whenever it exists or Codex is installed.
 
 ## Attribution
 
