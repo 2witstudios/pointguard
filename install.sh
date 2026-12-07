@@ -20,7 +20,7 @@
 # else) moves to ~/.pointguard-backup/<time>-<pid>/.
 set -euo pipefail
 
-REPO="$(cd "$(dirname "$0")" && pwd)"
+REPO="${0:A:h}"
 SHARED_TARGETS=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.config/opencode/skills")
 CODEX_TARGETS=("$HOME/.codex/skills")
 GLOBAL_TARGETS=("$HOME/.claude/AGENTS.md" "$HOME/.config/opencode/AGENTS.md" "$HOME/.codex/AGENTS.md")
@@ -42,13 +42,23 @@ for skill in "$REPO"/codex-skills/*(/N); do
   fi
 done
 
-# True when dest is a symlink into this repo.
-ours() { [[ -L "$1" && "${1:A}" == "$REPO"/* ]]; }
+# True when dest is a symlink into this repo (by its literal or resolved target).
+ours() {
+  [[ -L "$1" ]] || return 1
+  local t; t="$(readlink "$1")"
+  [[ "$t" == "$REPO"/* || "${t:A}" == "$REPO"/* || "${1:A}" == "$REPO"/* ]]
+}
+
+# True when dest is a symlink to nothing (e.g. a moved or re-cloned repo).
+dangling() { [[ -L "$1" && ! -e "$1" ]]; }
 
 # True when the CLI owning this path is installed (its config dir exists).
+# ~/.agents is a shared dir, not a CLI: it counts as present when it exists
+# or when Codex (which reads it) is installed.
 cli_present() {
   local root="${1#$HOME/}"; root="$HOME/${root%%/*}"
   [[ "$root" == "$HOME/.config" ]] && root="$HOME/.config/opencode"
+  [[ "$root" == "$HOME/.agents" && -d "$HOME/.codex" ]] && return 0
   [[ -d "$root" ]]
 }
 
@@ -65,6 +75,8 @@ link() {
   local src="$1" dest="$2"
   if ours "$dest"; then
     rm -f "$dest"
+  elif dangling "$dest"; then
+    backup "$dest"
   elif [[ -L "$dest" || -e "$dest" ]]; then
     if (( ! FORCE )); then echo "skip $dest (not ours, use --force to replace)"; return; fi
     backup "$dest"
@@ -74,12 +86,14 @@ link() {
   echo "linked $dest -> $src"
 }
 
-# Take our name out of dest: our link is removed; anything else only with --force.
+# Take our name out of dest: our link is removed. With "copies", a copy of
+# the same skill (a stale duplicate) is also moved out under --force;
+# without it, anything not ours is left alone.
 unlink_name() {
-  local dest="$1"
+  local dest="$1" mode="${2:-}"
   if ours "$dest"; then
     rm -f "$dest"; echo "unlinked $dest"
-  elif [[ -L "$dest" || -e "$dest" ]]; then
+  elif [[ "$mode" == copies && ( -L "$dest" || -e "$dest" ) ]]; then
     if (( ! FORCE )); then echo "skip $dest (not ours, use --force to move it out)"; return; fi
     backup "$dest"
   fi
@@ -120,9 +134,12 @@ install_skills skills $SHARED_TARGETS
 install_skills codex-skills $CODEX_ONLY
 
 # Shared skills reach Codex through ~/.agents/skills; drop duplicates.
+# Only once ~/.agents/skills holds them, so Codex never loses a skill.
 for target in $CODEX_ONLY; do
   [[ -d "$target" ]] || continue
-  for skill in "$REPO"/skills/*(/N); do unlink_name "$target/${skill:t}"; done
+  for skill in "$REPO"/skills/*(/N); do
+    if ours "$HOME/.agents/skills/${skill:t}"; then unlink_name "$target/${skill:t}" copies; fi
+  done
 done
 # Codex-only skills do not belong in the shared dirs.
 for target in $SHARED_TARGETS; do

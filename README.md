@@ -49,7 +49,8 @@ Claude Code reads `~/.claude/AGENTS.md` for any repo under your home directory.
 Only links back into this repo are replaced without asking. `--force` also
 replaces anything else under a pointguard name (a copy, or a link pointing
 elsewhere), and never deletes it: it moves to `~/.pointguard-backup/<time>-<pid>/`.
-A CLI whose config dir does not exist is skipped.
+A CLI whose config dir does not exist is skipped; `~/.agents/skills` is
+installed whenever it exists or Codex is installed.
 
 ## Attribution
 
