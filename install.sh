@@ -2,8 +2,9 @@
 # Install pointguard into every agent CLI: this repo is the single source of
 # truth, and every installed skill or instructions file is a symlink back here.
 #
-#   skills/*         -> ~/.claude/skills, ~/.agents/skills (Codex, Gemini, ...),
-#                       ~/.config/opencode/skills
+#   skills/*, vendor/* -> ~/.claude/skills, ~/.agents/skills (Codex, Gemini,
+#                       ...), ~/.config/opencode/skills (vendor/VENDORED.md
+#                       records third-party sources)
 #   codex-skills/*   -> ~/.codex/skills (Codex-only; Claude has /pu:orchestrate
 #                       and its own planning)
 #   global/AGENTS.md -> ~/.claude/AGENTS.md, ~/.config/opencode/AGENTS.md,
@@ -35,11 +36,13 @@ esac
 # legacy names (installed under the old aidd- prefix)
 LEGACY=(aidd-triage aidd-geo-interview)
 
-# A shared and a Codex-only skill must not share a name.
-for skill in "$REPO"/codex-skills/*(/N); do
-  if [[ -e "$REPO/skills/${skill:t}" ]]; then
-    echo "error: ${skill:t} is in both skills/ and codex-skills/" >&2; exit 1
+# Skill names must be unique across skills/, vendor/ and codex-skills/.
+typeset -A SEEN
+for skill in "$REPO"/{skills,vendor,codex-skills}/*(/N); do
+  if [[ -n "${SEEN[${skill:t}]:-}" ]]; then
+    echo "error: ${skill:t} is in both ${SEEN[${skill:t}]} and ${skill:h:t}/" >&2; exit 1
   fi
+  SEEN[${skill:t}]="${skill:h:t}/"
 done
 
 # True when dest is a symlink into this repo (by its literal or resolved target).
@@ -132,13 +135,14 @@ for target in $CODEX_TARGETS; do
 done
 
 install_skills skills $SHARED_TARGETS
+install_skills vendor $SHARED_TARGETS
 install_skills codex-skills $CODEX_ONLY
 
 # Shared skills reach Codex through ~/.agents/skills; drop duplicates.
 # Only once ~/.agents/skills holds them, so Codex never loses a skill.
 for target in $CODEX_ONLY; do
   [[ -d "$target" ]] || continue
-  for skill in "$REPO"/skills/*(/N); do
+  for skill in "$REPO"/{skills,vendor}/*(/N); do
     if ours "$HOME/.agents/skills/${skill:t}"; then unlink_name "$target/${skill:t}" copies; fi
   done
 done
