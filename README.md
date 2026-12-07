@@ -19,6 +19,7 @@ diverge freely. PageSpace-aware where it helps, never required.
 | `triage` | Triage PR review comments, resolve already-addressed threads, delegate fix prompts to sub-agents. `/triage` |
 | `rtc` | Reflective Thought Composition: restate → ideate → self-critique → expand orthogonally → score → respond. `--compact` for internal passes, `--depth N` for user-facing. `/rtc` |
 | `geo-interview` | Interview AI models about GEO visibility for a product; share of voice + citation strategy. `/geo-interview` |
+| `pi-harness-dev` | Reference for building on the pi.dev coding-agent harness: extensions, skills, prompts, themes, packages, SDK/RPC. |
 | `pagespace-cli` | Thin guide to the `pagespace` CLI: credentials (login vs keys), verbs, JSON/exit codes, plus an in-app-tool → CLI/SDK mapping. `/pagespace-cli` |
 | `pagespace-sdk` | Thin guide to `@pagespace/sdk`: auth providers, namespaces, uploads, typed errors, custom operations. `/pagespace-sdk` |
 | `pagespace-canvas-websites` · `pagespace-spreadsheets` · `pagespace-task-management` · `pagespace-writing-documents` | PageSpace's built-in page-type skills, copied verbatim from the app (`apps/web/src/lib/ai/skills/bodies`) so any agent can author CANVAS, SHEET, TASK_LIST and DOCUMENT pages. Re-copy when the app's bodies change. |
@@ -40,6 +41,7 @@ installed is a symlink back here, so edit here and every agent sees the change:
 | Source | Installed to | Read by |
 |---|---|---|
 | `skills/*` | `~/.claude/skills`, `~/.agents/skills`, `~/.config/opencode/skills` | Claude Code, Codex (via `~/.agents/skills`), opencode, other CLIs that read `~/.agents/skills` |
+| `vendor/*` (third-party, see `vendor/VENDORED.md`) | same as `skills/*` | every CLI |
 | `codex-skills/*` | `~/.codex/skills` | Codex only |
 | `global/AGENTS.md` | `~/.claude/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.codex/AGENTS.md` | every agent, in every repo |
 
