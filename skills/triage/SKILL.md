@@ -48,6 +48,7 @@ whole-app CI or per-step root permission. Pin source/integration SHAs and gaps,
 record failed/deferred checks honestly, and preserve security/tests. One
 short-lived integration branch and umbrella PR may compose children before they
 are main-ready. Integration grants neither Done nor main acceptance. Autonomous
-agents never merge directly into main/default/protected release targets; request
-main auto-merge only under the live required review-record ruleset and applicable
-checks, otherwise report ready for owner merge. Production retains human gates.
+agents never merge directly into main/default/protected release targets; merge
+into main only through the repository's merge gate (Daisy: `bun merge:pr`) or
+request main auto-merge under the live required review-record ruleset and
+applicable checks, otherwise report ready for owner merge. Production retains human gates.
