@@ -1,6 +1,8 @@
 # pointguard
 
-Agent tooling. Starts with universal skills; other tools land here as they come.
+Agent tooling: the canonical source for how agents behave across every repo.
+Universal instructions live in `global/AGENTS.md`; universal skills in `skills/`.
+Other tools land here as they come.
 
 The skills are workflow commands that work across any project, kept separate
 from [paralleldrive/aidd](https://github.com/paralleldrive/aidd) so they can
@@ -33,7 +35,9 @@ installed.
 ```
 
 Links each skill into `~/.claude/skills`, `~/.config/opencode/skills`, and
-`~/.agents/skills`. This repo is the single source of truth — edit here, every
+`~/.agents/skills`, and `global/AGENTS.md` to `~/.claude/AGENTS.md`,
+`~/.config/opencode/AGENTS.md` and `~/.codex/AGENTS.md`. Claude Code reads `~/.claude/AGENTS.md` for
+any repo under your home directory. This repo is the single source of truth — edit here, every
 agent sees the change.
 
 ## Attribution

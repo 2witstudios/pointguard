@@ -1,5 +1,6 @@
 #!/bin/zsh
-# Symlink these skills into the agent skill directories.
+# Symlink these skills into the agent skill directories, and the universal
+# instructions (global/AGENTS.md) into each agent's AGENTS.md location.
 #   install.sh          — link missing skills, keep existing installs untouched
 #   install.sh --force  — replace existing installs (and legacy aidd-* names)
 set -euo pipefail
@@ -33,4 +34,18 @@ for target in $TARGETS; do
     ln -s "$skill" "$dest"
     echo "linked $dest -> $skill"
   done
+done
+
+# Universal instructions
+GLOBAL_TARGETS=("$HOME/.claude/AGENTS.md" "$HOME/.config/opencode/AGENTS.md" "$HOME/.codex/AGENTS.md")
+for dest in $GLOBAL_TARGETS; do
+  mkdir -p "${dest:h}"
+  if [[ -L "$dest" ]]; then
+    rm -f "$dest"
+  elif [[ -e "$dest" ]]; then
+    if (( ! FORCE )); then echo "skip $dest (exists, use --force to replace)"; continue; fi
+    rm -f "$dest"
+  fi
+  ln -s "$REPO/global/AGENTS.md" "$dest"
+  echo "linked $dest -> $REPO/global/AGENTS.md"
 done
