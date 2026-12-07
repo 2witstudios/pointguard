@@ -46,7 +46,10 @@ installed is a symlink back here, so edit here and every agent sees the change:
 Codex reads both `~/.codex/skills` and `~/.agents/skills`, so the installer
 keeps shared skills out of `~/.codex/skills` to avoid listing them twice.
 Claude Code reads `~/.claude/AGENTS.md` for any repo under your home directory.
-`--force` never deletes: a replaced copy moves to `~/.pointguard-backup/<time>/`.
+Only links back into this repo are replaced without asking. `--force` also
+replaces anything else under a pointguard name (a copy, or a link pointing
+elsewhere), and never deletes it: it moves to `~/.pointguard-backup/<time>-<pid>/`.
+A CLI whose config dir does not exist is skipped.
 
 ## Attribution
 
