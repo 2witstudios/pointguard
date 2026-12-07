@@ -28,13 +28,16 @@ planning-only requests stay planning-only.
    way the repository records them (Daisy: `bun decision:record`). There is no
    later approval relay.
 5. **Merge.** The flow sweep merges a PR when its builder has emitted
-   `PR_READY`, its latest review verdict approves, and the required checks are
-   green at the exact head, a few per cycle. Reviewers never run checks; CI
-   does. While main is red, merge only the PR that fixes it or reverts what
-   broke it (Daisy: `bun merge:pr --fixes-main-run <run-id>`). Only main
-   receives merged PRs, except slices of a feature with a parent branch, which
-   that feature's point guard merges into the parent one at a time (see
-   Receiving branch authority).
+   `PR_READY` and the required checks are green at the exact head, a few per
+   cycle (Daisy: at most two). Reviewers never run checks; CI does. Merge into
+   main only through the repository's merge gate (Daisy: `bun merge:pr`);
+   without one, request auto-merge under the live review-record ruleset or
+   report the PR ready for the owner to merge. While main is red, merge only
+   the PR that fixes it or reverts what broke it (Daisy: `bun merge:pr
+   --fixes-main-run <run-id>`). Only main receives merged PRs, except slices of
+   a feature with a parent branch, which that feature's point guard merges into
+   the parent one at a time under [receiving branch
+   authority](../../skills/triage/SKILL.md#receiving-branch-authority).
 6. **Retire.** When a slice merges, its builder posts `SLICE DONE` or its next
    plan; kill finished sessions and their reviewers.
 
@@ -42,18 +45,3 @@ Production identity, secrets, production deploys and production data stay with
 the owner. Never kill or clean another session's work without handing it over
 first. Context exhaustion means recording progress and continuing, not
 abandoning the outcome.
-
-## Receiving branch authority
-
-Within owner-authorized work, a point guard may merge producers into its own
-allocated unprotected non-main receiving branch from an isolated checkout,
-never the parent-main checkout. Ordinary merges and conflict resolution are
-allowed; never another agent's checkout or branch, force-push, history rewrite,
-reset or loss of dirty work. Resolve the symbolic default branch and live
-branch protection before acting: main, default and protected release targets
-keep their acceptance and human protections, and unknown protection facts
-refuse integration. Before merging, re-read the live base and head and refuse
-a changed or mismatched target. Integration grants neither Done nor main
-acceptance; autonomous agents never merge directly into main, default or
-protected release targets without the repository's required review record and
-checks.
