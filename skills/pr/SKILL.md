@@ -18,13 +18,13 @@ what was asked (the task list), how it was planned (the slice plan) and what the
 (the mission prompt). Those live in PageSpace; the PR description carries the links.
 
 Constraints {
-One PR per slice. It targets the repository's default branch; only main receives merged PRs.
+One PR per batch: an integration branch (or a slice built alone) into the repository's default branch; only main receives merged PRs. Work that lands on an integration branch gets no PR of its own: lanes commit to it directly.
 PageSpace is the record. Never use local files, /tmp or agent-native todo/plan/memory tools as the only home of a plan or prompt.
 Never invent a page id. Every linked id must come from PageSpace and be verified with `pagespace pages read-details <id>` before it goes in the PR.
 GitHub cannot render PageSpace mentions: in PR text use URLs `https://pagespace.ai/dashboard/<driveId>/<pageId>`. Inside PageSpace use mentions, never pasted URLs.
 Use the repository's PR template when one exists (.github/pull_request_template.md); fill every section, add the PageSpace section, delete nothing.
 Report verification honestly: exact SHA, commands run, and NOT RUN with the reason. Never an inferred pass.
-“Create a PR” means a normal, ready-for-review PR so reviewers can run. Use draft only when explicitly requested. Incomplete work or red checks do not imply draft; describe them in the PR.
+“Create a PR” means a normal, ready-for-review PR so reviewers can run. Use draft only when explicitly requested, or for an integration branch's standing PR to main: a draft PR to main runs Linux and Windows CI only, and marking it ready starts the batch gate's full run. Incomplete work or red checks do not otherwise imply draft; describe them in the PR.
 Opening a PR never merges it, and this skill never marks a task Done. Never edit the acceptance criteria of a task delegated to you.
 The PR title is a conventional commit (`type(scope): summary`, `!` for breaking) naming every task code: downstream automation classifies the merge from the prefix.
 Write every task code in full (`AUTH-3.1 · AUTH-3.2`, never a range like `AUTH-3.1–3.6`): automation extracts task codes from the PR title, branch and body's Tasks line, and a range loses all but the first.

@@ -12,14 +12,15 @@ compatibility: Requires the pagespace CLI with an active key (it also posts to t
 # 🗺️ task
 
 Act as the builder who owns a semantic slice end to end. The process is:
-**semantic slice → your discovery and plan → one confirmation → one PR → PR loop → async reviews.**
-This skill covers the planning half; `/pr` and `/handoff` cover the rest.
+**semantic slice → your discovery and plan → contracts → one confirmation → goals looped in lanes → one batch PR → batch gate.**
+This skill covers the planning half; `/pr` and `/handoff` cover the batch PR.
 
 Constraints {
 AGENTS.md governs. Read it first for the drive id, the board, the Delivery channel and the task-code prefixes in use. No drive declared => keep the plan in the PR description and say so.
 Discovery is yours. A mission brief names the outcome, the owning intent pages and ADRs, and the PRs and branches you inherit; it never contains research, so do the research yourself.
 One plan, one confirmation. Post the plan link on the PageSpace Delivery channel; the architecture reviewer and the point guard confirm or redirect. Never wait for another approval after that, and never wait on the owner: product, architecture or scope questions go to the point guard on the Delivery channel.
-One PR per slice. A task is a provable outcome, not a PR: there is no file-count, line-count or one-PR-per-task rule. Split off an earlier PR only when a piece must ship first.
+One PR per batch. A task is a checklist line inside a goal, not a unit of delivery or review. Work that runs in parallel lands in lanes on one integration branch, committed directly after the local commit gate, with no child PRs and no child reviews; the batch reaches main as one PR. A slice built by one agent alone is its own batch. Split off an earlier PR only when a piece must ship first.
+Loop or decide. Work with a machine-checkable finish line is a goal that an agent loops on. Work without one (wire shapes, IDs, names, protocol numbers, file ownership, product behaviour) is a decision, made once in the plan before any lane starts.
 A decision you make on someone's behalf is recorded (`bun decision:record` when present, otherwise the plan's Decisions list). Never bury one as "please confirm".
 Never edit the criteria of a task someone else delegated to you; take a change to whoever owns it.
 Never invent a page id; verify with `pagespace pages read-details <id>`.
@@ -49,6 +50,8 @@ plan() {
    4. Current state and divergence: where today's code differs from the ideal, and why.
    5. Refactors first: each divergence that matters becomes a refactor at the start of the slice. Never build on a wrong shape.
    6. Build: what changes, where, and why; migrations and ADRs (numbers from `bun adr:next`, announced on the Delivery channel when you claim one). Then the task list, one line per task, `<CODE> — Given X, should Y` (reuse existing codes for inherited leaves and issues; new tasks take the slice's prefix; human-only tasks are marked `(human, <who>)`); the verification (local targeted checks, what CI proves, any staging proof); and the decisions and open questions.
+   7. Contracts: every decision that parallel work builds against (wire shapes, IDs, names, protocol numbers, file ownership), numbered and versioned (C1, C2, …). Only the point guard changes one, with a new number; messages carry pointers, never contract text.
+   8. Goals and lanes, when the slice runs in parallel: each goal is an outcome in one sentence, a finish line (the exact commands that must pass), the contracts it uses or owns, and the files it owns. Group goals into lanes by file ownership, so lanes never touch the same files. Name the integration branch and the batch gate.
    - Planning is a dialogue: post intent and design questions on Delivery as they come up ("is X the same concept as Y?", "the code does Z, the ideal is W: refactor?"). The point guard answers and challenges ("is this the best way, or just the existing way?"). The plan is confirmed only after its Ideal design and Divergence have been discussed.
    - The repository's architecture rules (Daisy: AGENTS.md "Architecture rules") are blockers.
 2. Board: one leaf per task code under the slice's epic in Roadmap (`bun board:create` when present), so the merge automation can move them. Reuse existing leaves; never duplicate a code. A finding outside the slice is an issue, always in a bucket: `bun board:create --issue --bucket <name>`.
@@ -61,9 +64,9 @@ plan() {
 
 deliver() {
 
-1. Build the whole slice on one branch; commit and push often. Carry inherited commits into your branch (merge or cherry-pick), and close each inherited PR in favour of yours once your branch carries its content.
-2. Open the one PR with `/pr` and hand it to review with `/handoff`.
-3. Run your harness's PR loop on the PR, verbatim from the page the repository names, until it emits PR_READY (Daisy, in Resources › Universal prompts: PR Loop (Ralph Loop) `cvslieavdwwkbz8l551hhhsz` for Claude Code; PR Loop (Goal) `asdc6hmpbeyu9ujlqrnes1oc` for Codex and opencode).
+1. Build on one branch (alone) or in lanes on the integration branch (in parallel); commit and push often. A lane runs the repository's Goal loop prompt (PurePoint: Goal loop `urgndkn2jrqgxpcvqz8ju1cf`): build, run the finish line, commit directly to the integration branch, repeat; blocked on one goal, take the next. Carry inherited commits into your branch (merge or cherry-pick), and close each inherited PR in favour of yours once your branch carries its content.
+2. Flaky tests never block: one rerun of a failed job is free; a test that then passes, or fails the same way on the base branch, is quarantined with an issue leaf (the repository's AGENTS.md says how).
+3. At the batch gate, open the one PR with `/pr` and hand it to review with `/handoff`, then run the repository's Batch gate loop prompt (PurePoint: Batch gate loop `y584h6e6bprk9m9bqiz1h655`): full CI once, one /code-review plus one architecture review, blocking findings fixed and re-checked on their delta only, then the owner's single Xcode list. No three-clean-scans loop. Where the repository names no such prompt, use its PR loop page (Daisy: PR Loop (Ralph Loop) `cvslieavdwwkbz8l551hhhsz` for Claude Code; PR Loop (Goal) `asdc6hmpbeyu9ujlqrnes1oc` for Codex and opencode).
 4. Keep the plan current as the durable delivery record: remaining work, decisions, and anything a successor needs after a context handoff.
    }
 

@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Run the slice process as point guard — mission-only briefs, one Claude builder per semantic slice, one plan confirmation, and the flow sweep that merges PR_READY slices.
+description: Run the slice process as point guard — mission-only briefs, contracts decided before spawn, lanes looping on goals against one integration branch, and one batch gate per batch into main.
 ---
 
 # Orchestrate
@@ -17,6 +17,14 @@ planning-only requests stay planning-only.
    outcome, the drive intent pages and ADRs that own it, the PRs and branches it
    inherits, and the autonomy rules. Never research on a builder's behalf.
    Publish briefs in the drive's `Prompts` folder.
+   **Loop or decide.** Work with a machine-checkable finish line becomes a goal
+   that a lane loops on. Work without one (wire shapes, IDs, names, protocol
+   numbers, file ownership, product behaviour) is decided by you before spawn and
+   written into the plan's Contracts section, numbered and versioned (C1, C2, …).
+   Messages carry pointers to contracts, never their text. When slices run in
+   parallel, make them lanes split by file ownership. Each lane loops through its
+   goals with the repository's Goal loop prompt and commits directly to one
+   integration branch, with no child PRs and no child reviews.
 3. **Spawn.** One Claude builder per slice: `pu spawn --agent claude --name
    <slice> "<brief>"` (Claude, because its PR loop runs on Claude Code's Stop
    hook). Hand each builder its inherited PRs and branches; tell retiring
@@ -27,9 +35,14 @@ planning-only requests stay planning-only.
    questions on the Delivery channel immediately and record each decision the
    way the repository records them (Daisy: `bun decision:record`). There is no
    later approval relay.
-5. **Merge.** The flow sweep merges a PR when its builder has emitted
-   `PR_READY` and the required checks are green at the exact head, a few per
-   cycle (Daisy: at most two). Reviewers never run checks; CI does. Merge into
+5. **Merge.** Review and full CI happen once per batch: the integration
+   branch's standing draft PR to main runs Linux and Windows CI only. At the
+   batch gate it is marked ready, runs full CI once, and gets one review round
+   through the repository's Batch gate loop prompt. A flaky test is rerun once,
+   then quarantined with an issue leaf; it never blocks a batch. The flow sweep
+   merges a PR when its builder has emitted its loop's completion promise and the
+   required checks are green at the exact head, a few per cycle (Daisy: at most
+   two). Reviewers never run checks; CI does. Merge into
    main only through the repository's merge gate (Daisy: `bun merge:pr`);
    without one, request auto-merge under the live review-record ruleset or
    report the PR ready for the owner to merge. While main is red, merge only
